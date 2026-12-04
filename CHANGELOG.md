@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.20](https://github.com/KristjanESPERANTO/MMM-PublicTransportHub/compare/v0.1.19...v0.1.20) (2026-12-04)
+
+### Added
+
+* **lines:** use provider route colors ([afd242a](https://github.com/KristjanESPERANTO/MMM-PublicTransportHub/commit/afd242a7c8a2a23509b8d912862ce37f9486a761))
+
+### Chores
+
+* update devDependencies ([a9c6a37](https://github.com/KristjanESPERANTO/MMM-PublicTransportHub/commit/a9c6a3754e28c2ae2f95e94aa42b9afcbd1490b8))
+
 ## [0.1.19](https://github.com/KristjanESPERANTO/MMM-PublicTransportHub/compare/v0.1.18...v0.1.19) (2026-11-22)
 
 ### Fixed
