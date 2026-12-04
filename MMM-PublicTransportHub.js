@@ -340,6 +340,7 @@ Module.register("MMM-PublicTransportHub", {
     const allowedLineStylePresets = new Set([
       "plain",
       "none",
+      "provider",
       "berlin",
       "duesseldorf",
       "graz",
@@ -382,7 +383,7 @@ Module.register("MMM-PublicTransportHub", {
 
   getStyles() {
     const styles = [this.file("css/styles.css")]
-    if (this.config.lineStylePreset !== "none") {
+    if (!["none", "plain", "provider"].includes(this.config.lineStylePreset)) {
       styles.push(
         this.file(`css/line-presets/${this.config.lineStylePreset}.css`),
       )

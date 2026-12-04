@@ -31,6 +31,36 @@ async function fetchDirections(stopTimes, config = {}) {
   }
 }
 
+test("TransitousProvider preserves route colors", async () => {
+  const originalFetch = globalThis.fetch
+  const departure = new Date(Date.now() + 5 * 60 * 1000).toISOString()
+
+  globalThis.fetch = async () => Response.json({
+    stopTimes: [{
+      mode: "SUBURBAN",
+      displayName: "S7",
+      routeId: "4-800725-7",
+      routeColor: "8a372f",
+      routeTextColor: "#FFFFFF",
+      place: {
+        departure,
+        scheduledDeparture: departure,
+      },
+    }],
+  })
+
+  try {
+    const provider = new TransitousProvider({ stationId: "test-stop" })
+    const [normalized] = await provider.fetchDepartures()
+
+    assert.equal(normalized.line.backgroundColor, "#8a372f")
+    assert.equal(normalized.line.textColor, "#FFFFFF")
+  }
+  finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test("TransitousProvider normalizes departure directions", async (context) => {
   await context.test("falls back to tripTo.name when headsign is empty", async () => {
     const directions = await fetchDirections([

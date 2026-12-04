@@ -12,6 +12,13 @@ function createElement(tagName) {
         element.className = `${element.className} ${className}`.trim()
       },
     },
+    style: {
+      values: {},
+      setProperty(name, value) {
+        this.values[name] = value
+      },
+    },
+    dataset: {},
     className: "",
     appendChild(child) {
       this.children.push(child)
@@ -48,6 +55,64 @@ describe("PtDomBuilder", () => {
         builder.getProcessedLineName({ name: "Bus 184", product: "bus" }),
         "184",
       )
+    })
+  })
+
+  describe("getLineCell", () => {
+    test("applies provider colors in provider preset", () => {
+      const originalDocument = globalThis.document
+      globalThis.document = { createElement }
+
+      try {
+        const builder = new PtDomBuilder({
+          lineStylePreset: "provider",
+          replaceInLineNames: {},
+        })
+        const cell = builder.getLineCell({
+          line: {
+            name: "7",
+            product: "bus",
+            backgroundColor: "#ea5097",
+            textColor: "#ffffff",
+          },
+        })
+        const badge = cell.children[0]
+
+        assert.equal(badge.style.values["background-color"], "#ea5097")
+        assert.equal(badge.style.values.color, "#ffffff")
+        assert.equal(badge.style.values.border, undefined)
+      }
+      finally {
+        globalThis.document = originalDocument
+      }
+    })
+
+    test("adds a subtle border for dark provider colors", () => {
+      const originalDocument = globalThis.document
+      globalThis.document = { createElement }
+
+      try {
+        const builder = new PtDomBuilder({
+          lineStylePreset: "provider",
+          replaceInLineNames: {},
+        })
+        const cell = builder.getLineCell({
+          line: {
+            name: "95",
+            product: "bus",
+            backgroundColor: "#051541",
+            textColor: "#ffffff",
+          },
+        })
+
+        assert.equal(
+          cell.children[0].style.values.border,
+          "0.5px solid #ffffff66",
+        )
+      }
+      finally {
+        globalThis.document = originalDocument
+      }
     })
   })
 

@@ -237,6 +237,25 @@ export default class PtDomBuilder {
     return timeCell
   }
 
+  getProviderBorderColor(backgroundColor) {
+    const hex = String(backgroundColor || "").replace(/^#/u, "")
+    if (!/^[\da-f]{6}$/iu.test(hex)) {
+      return null
+    }
+
+    const channels = [0, 2, 4].map((offset) => {
+      const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255
+      return value <= 0.04045
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4
+    })
+    const luminance = 0.2126 * channels[0]
+      + 0.7152 * channels[1]
+      + 0.0722 * channels[2]
+
+    return luminance < 0.12 ? "#ffffff66" : null
+  }
+
   getLineCell(dep) {
     const lineCell = document.createElement("td")
     lineCell.className = "bright mmm-pthub-line"
@@ -248,6 +267,21 @@ export default class PtDomBuilder {
     const lineTokens = getLineStyleTokens(dep.line)
     lineBadge.dataset.product = lineTokens.product
     lineBadge.dataset.lineId = lineTokens.lineId
+
+    if (this.config.lineStylePreset === "provider") {
+      if (dep.line?.backgroundColor) {
+        lineBadge.style.setProperty("background-color", dep.line.backgroundColor)
+        const borderColor = this.getProviderBorderColor(
+          dep.line.backgroundColor,
+        )
+        if (borderColor) {
+          lineBadge.style.setProperty("border", `0.5px solid ${borderColor}`)
+        }
+      }
+      if (dep.line?.textColor) {
+        lineBadge.style.setProperty("color", dep.line.textColor)
+      }
+    }
 
     if (this.config.lineStylePreset !== "plain") {
       lineBadge.dataset.productToken = lineTokens.productToken

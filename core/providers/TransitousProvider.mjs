@@ -92,6 +92,11 @@ function normalizeDirection(stopTime) {
   return headsign || destination
 }
 
+function normalizeHexColor(value) {
+  const color = String(value || "").trim()
+  return /^#?[\da-f]{6}$/iu.test(color) ? `#${color.replace(/^#/u, "")}` : null
+}
+
 function normalizeDeparture(stopTime) {
   const place = stopTime.place || {}
   const realTime = stopTime.realTime === true
@@ -128,6 +133,8 @@ function normalizeDeparture(stopTime) {
       id: stopTime.routeId || "",
       name: lineName,
       product,
+      backgroundColor: normalizeHexColor(stopTime.routeColor),
+      textColor: normalizeHexColor(stopTime.routeTextColor),
     },
     platform: place.track || place.scheduledTrack || null,
     remarks: toRemarks(stopTime.alerts || place.alerts || []),
